@@ -1,0 +1,62 @@
+[
+  {
+    "Method": "Greedy (N=1)",
+    "Accuracy (%)": 66.0,
+    "Generation Calls": 50,
+    "Judge Calls": 0,
+    "Total LLM Calls": 50,
+    "Avg Gen Tokens / Problem": 192.66,
+    "Avg Judge Tokens / Problem": 0.0,
+    "Total Time (s)": 375.51981441599924
+  },
+  {
+    "Method": "Self-Consistency (N=5)",
+    "Accuracy (%)": 68.0,
+    "Generation Calls": 250,
+    "Judge Calls": 0,
+    "Total LLM Calls": 250,
+    "Avg Gen Tokens / Problem": 817.14,
+    "Avg Judge Tokens / Problem": 0.0,
+    "Total Time (s)": 464.75726277399747
+  },
+  {
+    "Method": "Compute-Matched SC (N=15)",
+    "Accuracy (%)": 76.0,
+    "Generation Calls": 750,
+    "Judge Calls": 0,
+    "Total LLM Calls": 750,
+    "Avg Gen Tokens / Problem": 2500.72,
+    "Avg Judge Tokens / Problem": 0.0,
+    "Total Time (s)": 1157.1654782999997
+  },
+  {
+    "Method": "PRM Best-of-5 (min)",
+    "Accuracy (%)": 72.0,
+    "Generation Calls": 250,
+    "Judge Calls": 1220,
+    "Total LLM Calls": 1470,
+    "Avg Gen Tokens / Problem": 817.14,
+    "Avg Judge Tokens / Problem": 1118.38,
+    "Total Time (s)": 4201.564987999969
+  },
+  {
+    "Method": "PRM Best-of-5 (product)",
+    "Accuracy (%)": 74.0,
+    "Generation Calls": 250,
+    "Judge Calls": 1220,
+    "Total LLM Calls": 1470,
+    "Avg Gen Tokens / Problem": 817.14,
+    "Avg Judge Tokens / Problem": 1118.38,
+    "Total Time (s)": 4201.565138241973
+  },
+  {
+    "Method": "PRM Best-of-5 (step_penalty, lambda=2.0)",
+    "Accuracy (%)": 72.0,
+    "Generation Calls": 250,
+    "Judge Calls": 1220,
+    "Total LLM Calls": 1470,
+    "Avg Gen Tokens / Problem": 817.14,
+    "Avg Judge Tokens / Problem": 1118.38,
+    "Total Time (s)": 4201.564937819971
+  }
+]

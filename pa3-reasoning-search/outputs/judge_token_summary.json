@@ -1,0 +1,30 @@
+{
+  "binary_verdict_calls": 1220,
+  "total_judge_input_tokens": 371721,
+  "mean_judge_input_tokens_per_step": 304.6893442622951,
+  "mean_judge_input_tokens_per_problem": 7434.42,
+  "total_judge_output_tokens": 55919,
+  "mean_input_tokens_by_one_based_step_position": {
+    "1": 232.244,
+    "2": 262.112,
+    "3": 294.5431034482759,
+    "4": 323.62983425414365,
+    "5": 352.07563025210084,
+    "6": 381.05797101449275,
+    "7": 410.6666666666667,
+    "8": 406.5769230769231,
+    "9": 438.6875,
+    "10": 468.8333333333333,
+    "11": 492.44444444444446,
+    "12": 503.5,
+    "13": 555.0,
+    "14": 589.0,
+    "15": 599.0,
+    "16": 630.0,
+    "17": 656.0,
+    "18": 687.0,
+    "19": 706.0
+  },
+  "bonus_probability_calls": 1220,
+  "note": "Bonus probability calls are reported separately and do not generate output tokens."
+}

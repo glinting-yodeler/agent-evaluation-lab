@@ -1,0 +1,77 @@
+[
+  {
+    "N": 1,
+    "Accuracy (%)": 58.0,
+    "Avg Gen Tokens / Problem": 158.78
+  },
+  {
+    "N": 2,
+    "Accuracy (%)": 58.0,
+    "Avg Gen Tokens / Problem": 323.44
+  },
+  {
+    "N": 3,
+    "Accuracy (%)": 62.0,
+    "Avg Gen Tokens / Problem": 478.74
+  },
+  {
+    "N": 4,
+    "Accuracy (%)": 66.0,
+    "Avg Gen Tokens / Problem": 648.22
+  },
+  {
+    "N": 5,
+    "Accuracy (%)": 68.0,
+    "Avg Gen Tokens / Problem": 817.14
+  },
+  {
+    "N": 6,
+    "Accuracy (%)": 70.0,
+    "Avg Gen Tokens / Problem": 968.86
+  },
+  {
+    "N": 7,
+    "Accuracy (%)": 68.0,
+    "Avg Gen Tokens / Problem": 1150.18
+  },
+  {
+    "N": 8,
+    "Accuracy (%)": 72.0,
+    "Avg Gen Tokens / Problem": 1328.56
+  },
+  {
+    "N": 9,
+    "Accuracy (%)": 72.0,
+    "Avg Gen Tokens / Problem": 1487.06
+  },
+  {
+    "N": 10,
+    "Accuracy (%)": 74.0,
+    "Avg Gen Tokens / Problem": 1661.64
+  },
+  {
+    "N": 11,
+    "Accuracy (%)": 74.0,
+    "Avg Gen Tokens / Problem": 1832.96
+  },
+  {
+    "N": 12,
+    "Accuracy (%)": 74.0,
+    "Avg Gen Tokens / Problem": 1996.98
+  },
+  {
+    "N": 13,
+    "Accuracy (%)": 78.0,
+    "Avg Gen Tokens / Problem": 2154.16
+  },
+  {
+    "N": 14,
+    "Accuracy (%)": 78.0,
+    "Avg Gen Tokens / Problem": 2326.46
+  },
+  {
+    "N": 15,
+    "Accuracy (%)": 76.0,
+    "Avg Gen Tokens / Problem": 2500.72
+  }
+]

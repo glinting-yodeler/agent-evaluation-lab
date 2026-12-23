@@ -1,0 +1,98 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=.72in]{geometry}\usepackage{booktabs,graphicx,array,url,fancyhdr,float,caption}\usepackage[T1]{fontenc}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 5326 PA3}\rhead{\small 27100119}\cfoot{\thepage}\renewcommand{\headrulewidth}{.35pt}\setlength{\headheight}{13pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.05}
+\captionsetup{font=small,skip=3pt}
+\newcommand{\tracebox}[1]{\begin{center}\fbox{\parbox{.94\linewidth}{\small\ttfamily #1}}\end{center}}
+\begin{document}
+\thispagestyle{plain}
+\noindent\textbf{Search over reasoning with a step-level PRM stand-in}\hfill CS 5326\hfill Roll 27100119
+\vspace{2pt}\hrule\vspace{5pt}
+\section{Benchmark Results and Scaling Curves}
+\begin{table}[H]\centering\caption{Results on the 50-problem benchmark. Token columns are per problem.}\scriptsize\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrr}\toprule
+Method&Acc. (\%)&95\% CI&Gen.&Judge&Total&Gen. tok./prob.&Judge tok./prob.&Time (s)\\\midrule
+Greedy ($N=1$)&66&[54,78]&50&0&50&192.7&0.0&375.5\\SC ($N=5$)&68&[54,80]&250&0&250&817.1&0.0&464.8\\SC ($N=15$)&\textbf{76}&[64,86]&750&0&750&2500.7&0.0&1157.2\\PRM min&72&[58,84]&250&1220&1470&817.1&1118.4&4201.6\\PRM product&74&[62,86]&250&1220&1470&817.1&1118.4&4201.6\\PRM penalty ($\lambda=2$)&72&[58,84]&250&1220&1470&817.1&1118.4&4201.6\\\bottomrule\end{tabular}}\end{table}
+Table 1 covers one frozen run. Accuracy intervals use 1,000 percentile bootstrap resamples over problems with seed 5326. Calls count generated sequences and individually judged steps. The three PRM rows reuse the same five candidates and 1,220 judge decisions.
+
+SC-1 from the sampled pool reached 58\%, below the separate greedy decode at 66\%. SC-5 reached 68\%, and SC-15 reached 76\%. Product was the most accurate PRM variant at 74\%, two points below SC-15. Greedy parsed 50/50 answers; the sampled pool parsed 725/750. Pass@5 was 82\%, and pass@15 was 94\%.
+\begin{figure}[H]\centering\includegraphics[width=.98\linewidth]{figures/scaling_panels.pdf}
+\caption{PRM accuracies are comparable to larger-$N$ self-consistency, but PRM requires substantially more calls. Generator and judge calls have different output lengths, so panel (b) gives a different cost comparison. Shading and error bars show 95\% bootstrap intervals. The dashed line in (b) marks the exact $10\times$ greedy output-token budget.}\end{figure}
+\newpage
+\begin{figure}[t]\centering\includegraphics[width=.96\linewidth]{figures/paired_forest.pdf}
+\caption{Paired PRM-minus-SC accuracy differences. A win is a problem where only PRM is correct; a loss is one where only the named SC baseline is correct. Every interval crosses zero.}\end{figure}
+\begin{table}[H]\centering\caption{Paired PRM comparisons. Wins count problems correct only under PRM; losses count problems correct only under the baseline.}\small\begin{tabular}{lrrr}\toprule Comparison&PRM wins&Baseline wins&95\% paired CI (points)\\\midrule
+Min vs SC-5&4&2&[-4,14]\\Min vs SC-15&3&5&[-16,6]\\Product vs SC-5&4&1&[-2,16]\\Product vs SC-15&3&4&[-12,8]\\Penalty vs SC-5&4&2&[-4,14]\\Penalty vs SC-15&3&5&[-16,6]\\\bottomrule\end{tabular}\end{table}
+Table 2 uses the same 1,000 bootstrap index sets as the method intervals. Product beat SC-5 alone on four problems and lost on one, but its interval was $[-2,16]$ points. Against SC-15 it won on three and lost on four, with interval $[-12,8]$. The other four comparisons also include zero. None of the six observed differences exceeds the sampling uncertainty. This result does not establish that the methods are equal.
+
+The SC curve was not monotone: SC-11 and SC-12 were 74\%, SC-13 and SC-14 were 78\%, and SC-15 returned to 76\%. Majority vote can change when an additional path joins the pool, so a larger $N$ need not improve every finite sample. The wide problem-bootstrap bands, rather than the two-point difference between product and SC-15, set the scale of the uncertainty.
+
+Eight sampled paths reached the 512-token cap, and seven lacked a final answer. Both methods face the same formatting failures in the shared candidate pool, so differences cannot be attributed to separately sampled candidate sets. Min raised accuracy from 68\% to 72\%, recovering 28.6\% of the 14-point gap between SC-5 and pass@5.
+\newpage
+\section{Path Score Aggregation Ablation}
+\begin{table}[H]\centering\caption{Aggregation ablation on the shared first-five candidate pools.}\small\begin{tabular}{lrrr}\toprule Strategy&$\lambda$&Accuracy (\%)&Tie rate (\%)\\\midrule
+Min&--&72&80\\
+Product&--&74&42\\
+Step penalty&0.0&72&66\\
+Step penalty&0.5&72&64\\
+Step penalty&2.0&72&64\\\bottomrule\end{tabular}\end{table}
+Let $T$ be the number of judged steps and $E$ the number marked INVALID. Min is $+1$ only when $E=0$, so it is a binary filter. Among surviving $+1$ paths, majority vote chooses the answer and original index breaks any remaining tie. Min tied on 80\% of problems; the mean tied-set size was 3.26, and all five paths survived on 8/50 problems. This weak filter explains the four-point gain over SC-5 and the low recovery of the pass@5 gap.
+
+For binary decisions, product is $0.99^{T-E}0.01^E$. For the sequence $[+1,+1,-1,+1]$, min is $-1$ and product is $0.99^3(0.01)=0.0097$. Step penalty has mean $0.5$, so its score is $0.0$ at $\lambda=0.5$ and $-1.5$ at $\lambda=2.0$. Each additional INVALID verdict strongly penalizes product for the path lengths observed here; among all-valid paths, product favors shorter reasoning. Product selected 4.36 steps on average, compared with 4.72 for min and 4.88 over all candidates. It reduced ties to 42\%, but its 74\% accuracy did not exceed SC-15.
+
+Step penalty is $S=1-2E/T-\lambda E$; an empty path scores $-1$. Equal-$E$ candidates keep the same relative order as $\lambda$ changes. There was an eligible all-valid path on 42/50 problems, and such paths score 1 for both coefficients. Each of the remaining eight pools also kept the same unique winner. Thus $\lambda=0.5$ and $2.0$ selected the same candidate, answer, and tied set on 50/50 problems. Sorting eligible candidates by descending score and then original index gave the same complete order on 48/50 pools. Complete ordering changed in two pools without changing the winner: gsm8k\_test\_29 has an endpoint tie at $\lambda=0.5$, while gsm8k\_test\_30 has losing-candidate crossings near $\lambda=0.571$ and $0.889$.
+
+The bonus used first-token logits for token IDs 43291 (VALID) and 32269 (INVALID), followed by a two-token softmax. It reached 74\% with no ties. 901/1220 probabilities were above $.99$ or below $.01$, and none disagreed with the binary verdict. The extra confidence values removed ties but did not change accuracy.
+\newpage
+\section{Failure Mode and Judge Error Analysis}
+\textbf{Judge False Positive: flawed step marked VALID.} On gsm8k\_test\_32, candidate 4 first gave the three guesses as 80, 100, and 100. Step 4 was:
+\tracebox{Their average guess is (80 + 100 + 100) / 3 = 100 jelly beans.}
+The judge wrote, ``The arithmetic in the current step is sound and it correctly calculates the average of the guesses given the preceding steps.'' Manual review labels the step INVALID: $(80+100+100)/3=93.33\ldots$, not 100. This case was selected from the frozen pool and is outside the 30-step audit.
+
+\textbf{Judge False Negative: valid step marked INVALID.} On gsm8k\_test\_34, the path derived $S=40$ from $G=S+30$ and $G+S=110$. The preceding step then set $G=40+30$; the current step was:
+\tracebox{G = 70.}
+The judge wrote, ``The current step incorrectly states G = 70 without showing the calculation.'' The audit label is VALID. A step need not repeat the addition after the preceding line has set it up. This error is a demand for extra working, not a mathematical objection.
+
+\textbf{Mode Collapse / Shared Flawed Premise.} On gsm8k\_test\_05, the truth was 20 and the first-five answers were [2, 40, 0, 40, 40]. Three paths returned 40. One ended with:
+\tracebox{Calculate the feed given in the final meal. \\ Feed in final meal = Feed per chicken * Total chickens \\ Feed in final meal = 2 cups * 20 \\ Feed in final meal = 40 cups}
+The judge marked this step INVALID: ``The current step incorrectly calculates the feed given in the final meal based on the incorrect feed per chicken value from the previous step.'' The shared error was to treat the 40 cups already fed as the amount for the final meal, instead of using three cups per chicken for the day and subtracting those 40 cups. SC-5 and min selected 40; product and penalty selected candidate 0's answer 2. The five binary score sequences were [[1.0, -1.0], [1.0, -1.0, -1.0], [1.0, 1.0, 1.0, -1.0, -1.0, -1.0], [-1.0, -1.0, -1.0, -1.0], [1.0, -1.0, -1.0, -1.0]]. No method selected 20.
+
+The audit used a deterministic stratified sample: 15 judge-INVALID and 15 judge-VALID steps, sampled without replacement with seed 5326. Labels apply local validity, so preceding steps are assumed correct.
+\begin{table}[H]\centering\caption{Human audit confusion matrix with INVALID as the positive class.}\small\begin{tabular}{lrr}\toprule &Human INVALID&Human VALID\\\midrule
+Judge INVALID&TP = 9&FP = 6\\ Judge VALID&FN = 0&TN = 15\\\bottomrule\end{tabular}\\[3pt]
+Precision 60.0\%; recall 100.0\%; specificity 71.4\%.\end{table}
+Under the manual's case names, a flawed step marked VALID is a false positive; with INVALID treated as positive in Table 4, it occupies the FN cell. A valid step marked INVALID is called a false negative in the case taxonomy but occupies the FP cell in Table 4.
+
+Of 1,220 judged steps, 955 (78.3\%) were marked VALID, and 15 of those were audited. Zero errors in 15 observations leaves a one-sided 95\% Clopper--Pearson upper bound of $1-0.05^{1/15}=18.1\%$ on the false-accept rate. The zero FN cell therefore does not show that the judge never accepts a flawed step. The gsm8k\_test\_32 example lies outside the audit: the judge accepted an average of 100 although the correct value is 93.33. The audit contains six false rejections on the INVALID side, where the judge demanded shown work or rechecked an earlier premise. Stratified sampling prevents using Table 4 to estimate prevalence; across the full pool, 265/1,220 steps (21.7\%) were marked INVALID.
+
+The 7B judge catches setup and arithmetic errors that it recomputes. In gsm8k\_test\_05 it rejected the final-meal calculation based on the wrong feed premise. It still missed gsm8k\_test\_32 because it did not recompute the stated average.
+
+The opposite error appears six times in the audit, giving 60.0\% precision for INVALID detection. These false rejections include valid restatements, planning lines, conclusions, and arithmetic already established in the prefix. The judge therefore demands extra working and sometimes rechecks earlier premises despite the local-validity instruction.
+
+A 1.5B self-verifier would share more of the generator's blind spots and have less capacity to recompute arithmetic. On gsm8k\_test\_05, three of five paths shared the same wrong premise and the answers were $[2,40,0,40,40]$. This self-agreement would likely increase false accepts.
+
+At candidate level, 109/134 correct first-five paths (81.3\%) had min score $+1$, compared with 18/116 incorrect paths (15.5\%). Min separates many correct and incorrect paths. It still leaves several candidates tied, and a globally wrong path can contain only locally valid judged steps.
+\section{Test-Time Compute Efficiency}
+\begin{figure}[H]\centering\includegraphics[width=.82\linewidth]{figures/compute_costs.pdf}
+\caption{Judge prompts grow with step position because each prefix is resent. The stacked bars show measured output tokens and judge input tokens separately. Generator input tokens are not shown. The assignment's budget counts only generator and judge output tokens.}\end{figure}
+The exact budget is $10\times9{,}633=96{,}330$ output tokens. Generator output averaged 163.4 tokens per call, compared with 45.8 for the judge. Judge inputs totaled 371,721 tokens (304.7 per step), increasing from 232 at step 1 to 706 at step 19. Judging took 88.9\% of PRM sampling-plus-judging time.
+
+Under this budget, self-consistency is the better allocation in this run. At the same 74\% accuracy, PRM product used 96,776 output tokens versus 91,648 for SC-11: 5,128 more tokens, or 5.6\%. That comparison excludes 371,721 judge input tokens. PRM product also took 9.04$\times$ SC-5 wall time, so the extra compute bought no accuracy over SC-11. PRM used 10.05$\times$ greedy output tokens and 5.88$\times$ the calls of SC-5. This is a budget comparison; the paired intervals do not show statistical superiority for SC.
+
+\section{Reproducibility and Limitations}
+\begin{table}[H]\centering\caption{Recorded environment and inference settings.}\scriptsize\begin{tabular}{p{3.1cm}p{10.2cm}}\toprule
+Item&Recorded setting\\\midrule
+Hardware&Kaggle, two Tesla T4 GPUs\\
+Runtime&5928.0 s for timed inference stages; model loading excluded\\
+Seeds&$5326+i$ for problem indices 0--49 (5326--5375)\\
+Libraries&Python 3.13.16; PyTorch 2.11.0+cu130; Transformers 5.20.2; bitsandbytes 0.50.2; NumPy not recorded\\
+CUDA&PyTorch build cu130; runtime and driver versions not recorded\\
+Generator&Qwen2.5-1.5B-Instruct, fp16; temperature 0.7, top-p 1.0, top-k 0, repetition penalty 1.0, max 512 tokens\\
+Judge&Qwen2.5-7B-Instruct, NF4; max 96 output tokens\\\bottomrule
+\end{tabular}\end{table}
+
+Run from scratch with \texttt{python run\_all.py fresh} followed by \texttt{python run\_all.py run}; the latter performs any missing compliance check. Rebuild the report with \texttt{python scripts/build\_report.py}. Raw-file SHA-256 begins \texttt{616e16e4e12c}; canonical parsed-content SHA-256 begins \texttt{76e5d15c98dd}. Full values are in \path{outputs/run_provenance.json}. The hashes cover different representations. The parser and CLI were edited after the GPU run and reproduced all stored answers across 800 completions; no result was rerun.
+
+A prompted judge is not a calibrated value function or a PRM trained on step labels. PRM800K supplies human process labels, while Math-Shepherd derives supervision from rollouts; this experiment uses neither signal. Binary decisions create large tied sets. Local validity tests one deduction under an assumed prefix, so it can accept a globally wrong path and does not inspect the final-answer line. The Qwen models can also share family-specific blind spots. NF4 effects were not isolated. The sample has 50 problems and one seed protocol, so its confidence intervals remain wide.
+
+\textbf{References.} Cobbe et al. (2021), \emph{Training Verifiers to Solve Math Word Problems}; Lightman et al. (2023), \emph{Let's Verify Step by Step} (PRM800K); Wang et al. (2024), \emph{Math-Shepherd}; Wang et al. (2023), \emph{Self-Consistency Improves Chain of Thought Reasoning}; Qwen Team (2024), \emph{Qwen2.5 Technical Report}.
+\end{document}
